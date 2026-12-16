@@ -65,17 +65,17 @@ y ← y + v_y Δt + ½ a_y Δt² ,   v_y ← v_y + a_y Δt
 
 Thrust is cut to zero when the tank is empty.
 
-**Landing classification** at terrain contact (requires roughly level attitude, |θ| ≲ 11°):
+**Landing classification** at terrain contact (requires roughly level attitude, |θ| < 0.2 rad ≈ 11.5°):
 
 | Outcome | Speed | Result |
 |---|---|---|
-| Soft landing | < 2 m/s | Success + score if on a pad |
+| Soft landing | < 2 m/s | Success + score (+10 bonus) if on a fresh pad |
 | Hard landing | < 6 m/s | Survivable, lower celebration |
 | Crash | ≥ 6 m/s (or bad angle) | Explosion, fuel lost |
 | Boulder strike | any | Crash |
 
 **Scoring** — flat landing zones have point values inversely related to pad width (narrower =
-more points). Each zone scores at most once per game.
+more points). Each zone scores at most once per game (a soft landing on a fresh pad adds a 10-point bonus).
 
 ## Simplifications and assumptions
 
