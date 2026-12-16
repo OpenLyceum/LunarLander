@@ -17,9 +17,7 @@
   },
   "controls": {
     "vectors": "Vecteurs",
-    "reset": "RAZ",
     "start": "Départ",
-    "paused": "En pause",
     "moreThrust": "Plus de poussée",
     "lessThrust": "Moins de poussée",
     "tiltLeft": "Incliner à gauche",

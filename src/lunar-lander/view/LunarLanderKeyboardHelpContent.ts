@@ -6,6 +6,7 @@
  * the same HotkeyData that drives LunarLanderScreenView.addKeyboardControls.
  */
 import {
+  BasicActionsKeyboardHelpSection,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
   PlayControlButton,
@@ -30,8 +31,10 @@ export class LunarLanderKeyboardHelpContent extends TwoColumnKeyboardHelpContent
       KeyboardHelpSectionRow.fromHotkeyData(ResetAllButton.RESET_ALL_HOTKEY_DATA),
     ]);
 
+    const basicActions = new BasicActionsKeyboardHelpSection();
+
     KeyboardHelpSection.alignHelpSectionIcons([flightControls, gameControls]);
 
-    super([flightControls], [gameControls]);
+    super([flightControls, gameControls], [basicActions]);
   }
 }

@@ -17,9 +17,7 @@
   },
   "controls": {
     "vectors": "Vectores",
-    "reset": "Reiniciar",
     "start": "Iniciar",
-    "paused": "En pausa",
     "moreThrust": "Más empuje",
     "lessThrust": "Menos empuje",
     "tiltLeft": "Inclinar a la izquierda",
