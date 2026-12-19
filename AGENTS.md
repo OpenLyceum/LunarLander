@@ -45,7 +45,7 @@ Physics for educators: `doc/model.md`. Architecture: `doc/implementation-notes.m
 Follows the shared [OpenLyceum accessibility convention](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
 `LunarLanderScreenView` registers `LunarLanderScreenSummaryContent` (structured regions + live
 current-details) via the `screenSummaryContent` super-option, orders the PDOM through
-`pdomControlAreaNode`, and exposes a11y strings via `StringManager.getA11yStrings()`. This sim's
+`pdomControlAreaNode`, and exposes a11y strings via `StringManager.getLunarLanderA11yStrings()` (nested under `a11y.lunarLander`). This sim's
 `ScreenSummaryContent` is the reference example for live model-derived current-details.
 
 ## Compliance carve-outs

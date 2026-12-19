@@ -136,7 +136,7 @@ export class LunarLanderScreenView extends ScreenView {
     throttleControl.left = layoutBounds.minX + margin;
     throttleControl.bottom = layoutBounds.maxY - margin;
 
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLunarLanderA11yStrings();
     const resetAllButton = new ResetAllButton({
       ...FLAT_RESET_ALL_BUTTON_OPTIONS,
       listener: () => {
@@ -199,7 +199,7 @@ export class LunarLanderScreenView extends ScreenView {
    * they stay silent during a reset (which moves the same Properties backwards).
    */
   private addAccessibleAlerts(model: LunarLanderModel): void {
-    const alerts = StringManager.getInstance().getA11yStrings().alerts;
+    const alerts = StringManager.getInstance().getLunarLanderA11yStrings().alerts;
 
     // Game start (Start button or first liftoff).
     model.hasStartedProperty.lazyLink((started) => {
