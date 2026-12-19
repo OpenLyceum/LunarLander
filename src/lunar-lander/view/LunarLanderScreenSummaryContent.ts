@@ -20,7 +20,7 @@ import type { LunarLanderModel } from "../model/LunarLanderModel.js";
 
 export class LunarLanderScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: LunarLanderModel) {
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLunarLanderA11yStrings();
     const summary = a11y.screenSummary;
     const details = a11y.currentDetails;
 

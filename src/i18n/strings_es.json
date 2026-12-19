@@ -54,36 +54,38 @@
     "fullThrustDescription": "Alterna el motor entre empuje máximo y apagado."
   },
   "a11y": {
-    "screenSummary": {
-      "playArea": "Esta es una vista lateral de un módulo lunar sobre la rocosa superficie de la Luna, contra un cielo estrellado. A lo largo del terreno hay plataformas de aterrizaje planas que valen diferentes puntos, con rocas que hay que evitar.",
-      "controlArea": "Los controles de vuelo encienden el motor del módulo y lo inclinan a la izquierda o a la derecha. Los controles del juego te permiten pausar, reiniciar y mostrar u ocultar las flechas de velocidad y aceleración. Un panel de instrumentos informa de la altitud, el alcance, la velocidad, el empuje y el combustible restante.",
-      "interactionHint": "Aumenta el empuje e inclina el módulo para guiarlo suavemente hacia una plataforma de aterrizaje plana."
-    },
-    "currentDetails": {
-      "beforeStart": "El juego no ha comenzado. Activa el botón Iniciar para empezar a volar.",
-      "inFlight": "Módulo en vuelo. Altitud {{altitude}} metros, alcance horizontal {{range}} metros. Velocidad horizontal {{vx}} metros por segundo, velocidad vertical {{vy}} metros por segundo. Empuje {{thrust}} newtons. Combustible {{fuel}} kilogramos. Puntuación {{score}}.",
-      "landed": "Módulo en la superficie. Combustible {{fuel}} kilogramos. Puntuación {{score}}."
-    },
-    "flightControlsHeading": "Controles de vuelo",
-    "flightControlsHelpText": "Pilota el módulo con estos botones, o con las teclas de flecha y la barra espaciadora del teclado.",
-    "moreThrustHelpText": "Aumenta el empuje del motor.",
-    "lessThrustHelpText": "Disminuye el empuje del motor.",
-    "tiltLeftHelpText": "Gira el módulo en sentido antihorario.",
-    "tiltRightHelpText": "Gira el módulo en sentido horario.",
-    "fullThrustHelpText": "Alterna el motor entre empuje máximo y apagado.",
-    "vectorsHelpText": "Muestra u oculta las flechas de velocidad y aceleración en el módulo.",
-    "alerts": {
-      "started": "Despegue. Usa el empuje y la inclinación para controlar tu descenso.",
-      "softLanding": "Aterrizaje suave a {{speed}} metros por segundo. Puntuación {{score}}.",
-      "hardLanding": "Aterrizaje brusco a {{speed}} metros por segundo. Puntuación {{score}}.",
-      "crash": "Aterrizaje forzoso a {{speed}} metros por segundo. Fin del juego.",
-      "hitBoulder": "Chocaste con una roca. Una pata está dañada y se perdió combustible. Fin del juego.",
-      "lowFuel": "El combustible se está agotando.",
-      "outOfFuel": "Sin combustible. El motor se ha apagado."
-    },
-    "playPauseStart": "Reproducir",
-    "playPauseEnd": "Pausa",
-    "resetAll": "Restablecer todo"
+    "lunarLander": {
+      "screenSummary": {
+        "playArea": "Esta es una vista lateral de un módulo lunar sobre la rocosa superficie de la Luna, contra un cielo estrellado. A lo largo del terreno hay plataformas de aterrizaje planas que valen diferentes puntos, con rocas que hay que evitar.",
+        "controlArea": "Los controles de vuelo encienden el motor del módulo y lo inclinan a la izquierda o a la derecha. Los controles del juego te permiten pausar, reiniciar y mostrar u ocultar las flechas de velocidad y aceleración. Un panel de instrumentos informa de la altitud, el alcance, la velocidad, el empuje y el combustible restante.",
+        "interactionHint": "Aumenta el empuje e inclina el módulo para guiarlo suavemente hacia una plataforma de aterrizaje plana."
+      },
+      "currentDetails": {
+        "beforeStart": "El juego no ha comenzado. Activa el botón Iniciar para empezar a volar.",
+        "inFlight": "Módulo en vuelo. Altitud {{altitude}} metros, alcance horizontal {{range}} metros. Velocidad horizontal {{vx}} metros por segundo, velocidad vertical {{vy}} metros por segundo. Empuje {{thrust}} newtons. Combustible {{fuel}} kilogramos. Puntuación {{score}}.",
+        "landed": "Módulo en la superficie. Combustible {{fuel}} kilogramos. Puntuación {{score}}."
+      },
+      "flightControlsHeading": "Controles de vuelo",
+      "flightControlsHelpText": "Pilota el módulo con estos botones, o con las teclas de flecha y la barra espaciadora del teclado.",
+      "moreThrustHelpText": "Aumenta el empuje del motor.",
+      "lessThrustHelpText": "Disminuye el empuje del motor.",
+      "tiltLeftHelpText": "Gira el módulo en sentido antihorario.",
+      "tiltRightHelpText": "Gira el módulo en sentido horario.",
+      "fullThrustHelpText": "Alterna el motor entre empuje máximo y apagado.",
+      "vectorsHelpText": "Muestra u oculta las flechas de velocidad y aceleración en el módulo.",
+      "alerts": {
+        "started": "Despegue. Usa el empuje y la inclinación para controlar tu descenso.",
+        "softLanding": "Aterrizaje suave a {{speed}} metros por segundo. Puntuación {{score}}.",
+        "hardLanding": "Aterrizaje brusco a {{speed}} metros por segundo. Puntuación {{score}}.",
+        "crash": "Aterrizaje forzoso a {{speed}} metros por segundo. Fin del juego.",
+        "hitBoulder": "Chocaste con una roca. Una pata está dañada y se perdió combustible. Fin del juego.",
+        "lowFuel": "El combustible se está agotando.",
+        "outOfFuel": "Sin combustible. El motor se ha apagado."
+      },
+      "playPauseStart": "Reproducir",
+      "playPauseEnd": "Pausa",
+      "resetAll": "Restablecer todo"
+    }
   },
   "preferences": {
     "title": "Simulación",

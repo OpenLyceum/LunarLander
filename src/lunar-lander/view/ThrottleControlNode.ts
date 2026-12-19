@@ -18,7 +18,7 @@ const HOLD_INTERVAL = 120; // ms between repeats while held
 export class ThrottleControlNode extends VBox {
   public constructor(model: LunarLanderModel) {
     const controls = StringManager.getInstance().getControlStrings();
-    const a11y = StringManager.getInstance().getA11yStrings();
+    const a11y = StringManager.getInstance().getLunarLanderA11yStrings();
 
     const arrowOptions = {
       baseColor: LunarLanderColors.controlButtonColorProperty,
