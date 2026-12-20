@@ -1,96 +1,72 @@
-# Model - Lunar Lander
+# Lunar Lander — Model
 
-This document describes the model (the underlying physics, math, and behavior) for the simulation,
-in terms appropriate for an educator. It is the companion to
-[implementation-notes.md](./implementation-notes.md), which targets developers.
+The [implementation notes](implementation-notes.md) cover timing, camera tracking and warnings.
 
 ## Overview
 
-The simulation models piloting a **rocket-powered lunar module** to the Moon's surface under
-**constant gravity** with **variable thrust** and **tilt**. Students manage limited fuel, adjust
-thrust and orientation, and attempt a gentle touchdown on narrow scoring pads while avoiding
-**boulders** and high-speed impacts.
-
-The activity connects Newton's second law, **rocket propulsion** (fuel burn reduces mass,
-the idea behind the Tsiolkovsky rocket equation), and 2-D kinematics — vertical descent with lateral steering via tilted thrust.
-
-Key ideas a student should take away:
-
-- Thrust must counter gravity; running out of fuel leaves only gravity acting.
-- Tilt redirects thrust horizontally — landing on a distant pad requires planning lateral motion,
-  not just slowing the fall.
-- Touchdown speed **and** orientation determine success; narrow pads score more but are harder
-  targets.
+Pilot a lander from rest 120 m above the center of the twentieth pad.
+It starts upright with the engine off. Press Start, change thrust and tilt,
+and watch the velocity and acceleration arrows. The range readout gives
+horizontal coordinate x in metres. Altitude is clearance above the ground
+directly below, so it can change during level flight over hills.
 
 ## Quantities and units
 
-| Quantity | Symbol | Units | Value / range |
-|---|---|---|---|
-| Lunar gravity | g | m/s² | 1.6 (downward) |
-| Empty (dry) mass | m₀ | kg | 6839 |
-| Initial fuel | — | kg | 816.5 |
-| Maximum thrust | F_max | N | 45000 |
-| Thrust setting | F | N | 0 – F_max (throttle) |
-| Specific impulse (effective) | I_sp | m/s | 3050 (fuel burn model) |
-| Position / velocity | **r**, **v** | m, m/s | 2-D absolute coordinates |
-| Altitude (readout) | h | m | Clearance above terrain at current x |
-| Integration step | Δt | s | Fixed 40 ms |
+| Quantity | Setting |
+|---|---|
+| Downward gravity g | 1.6 m/s² |
+| Mass excluding usable fuel | 6,839 kg |
+| Initial fuel | 816.5 kg |
+| Thrust F | 0–45,000 N in 2,250 N increments |
+| Tilt θ | 3° increments from vertical, positive to the right |
+| Effective exhaust speed | 3,050 m/s |
+| Low-fuel threshold | 10% of the initial supply or less |
 
-## Governing equations
+## Powered flight
 
-**Newton's second law** with gravity and engine thrust along the lander's axis (angle θ from
-vertical):
+With y upward and m the total mass at the start of a step,
 
-```
-a_x = (F/m) sin θ
-a_y = (F/m) cos θ − g
-```
+aₓ = (F/m) sin θ and aᵧ = (F/m) cos θ − g.
 
-where m = m₀ + m_fuel. When fuel is exhausted, F = 0.
+The same thrust gives greater acceleration as fuel burns. Tilting trades
+vertical support for horizontal acceleration. Over h = 0.04 s the model
+holds acceleration fixed and updates both components using
 
-The state is advanced each fixed step with the exact **constant-acceleration** kinematic
-update (acceleration held fixed over the step), matching the original Flash sim:
+**r**₁ = **r**₀ + h**v**₀ + ½h²**a**, **v**₁ = **v**₀ + h**a**.
 
-```
-x ← x + v_x Δt + ½ a_x Δt² ,   v_x ← v_x + a_x Δt
-y ← y + v_y Δt + ½ a_y Δt² ,   v_y ← v_y + a_y Δt
-```
+Fuel decreases by Fh/(3,050 m/s), with a minimum of zero. The last
+powered step uses the full commanded thrust if any fuel remains at its
+start. Subsequent free flight has gravity alone.
 
-**Fuel burn** — mass flow rate ṁ = F / I_sp, with I_sp the effective exhaust velocity
-(integrating this over a burn gives the Tsiolkovsky rocket equation):
+## Touchdown and scoring
 
-```
-Δm_fuel = − F · Δt / I_sp
-```
+Ground contact uses total speed √(vₓ² + vᵧ²) and the smallest tilt from
+upright after removing full turns. A tilt of 0.2 rad (about 11.5°) or
+more in either direction causes a crash. For smaller tilts the outcomes are
 
-Thrust is cut to zero when the tank is empty.
+| Speed | Outcome on first visit to a pad |
+|---|---|
+| Below 2 m/s | Soft landing, pad value plus 10 points |
+| At least 2 but below 6 m/s | Hard landing, pad value |
+| At least 6 m/s | Crash, no points |
 
-**Landing classification** at terrain contact (requires roughly level attitude, |θ| < 0.2 rad ≈ 11.5°):
-
-| Outcome | Speed | Result |
-|---|---|---|
-| Soft landing | < 2 m/s | Success + score (+10 bonus) if on a fresh pad |
-| Hard landing | < 6 m/s | Survivable, lower celebration |
-| Crash | ≥ 6 m/s (or bad angle) | Explosion, fuel lost |
-| Boulder strike | any | Crash |
-
-**Scoring** — flat landing zones have point values inversely related to pad width (narrower =
-more points). Each zone scores at most once per game (a soft landing on a fresh pad adds a 10-point bonus).
+The 40 pads are 14 m wide for 5 points, 10 m for 10 or 20 points,
+8 m for 30 or 40 points and 7 m for 50 points. Only the first visit
+to a pad contributes to the score and landing counts. Slopes permit
+unscored landings. A successful touchdown cuts thrust and sets the craft
+upright. With fuel left it can lift off again. A crash empties the tank
+and ends the flight.
 
 ## Simplifications and assumptions
 
-- **Uniform gravity** — no altitude-dependent g or orbital mechanics.
-- **No atmosphere** — no drag (appropriate for the Moon).
-- **Rigid lander as point mass** with orientation for thrust direction only.
-- **Fixed terrain** — slopes, pads, and boulders generated from a fixed random seed, so every game
-  uses the same surface. The left and right ends of the terrain act as walls (horizontal motion stops).
-- **Fixed 40 ms timestep** with frame accumulation — reproduces original Flash tuning regardless
-  of display frame rate.
+Gravity is uniform. There is no drag or rotational inertia. Terrain repeats
+on every reset, including 35 boulders. Ground contact tests the lander's
+reference point against the local elevation, regardless of slope or
+footprint. Boulders use a separate circle test with a 6 m lander radius.
+Contact with one takes precedence and always causes a crash. Reaching
+beyond either end of the terrain stops horizontal motion.
 
 ## References
 
-- Newtonian mechanics and the rocket equation, introductory texts (e.g. Halliday, Resnick & Walker;
-  Sutton & Biblarz, *Rocket Propulsion Elements*, for Tsiolkovsky).
-- PhET Interactive Simulations, [*Lunar Lander*](https://phet.colorado.edu/en/simulations/lunar-lander)
-  (University of Colorado) — classic Flash simulation; physics constants match the original
-  ActionScript.
+PhET Interactive Simulations, [Lunar Lander](https://phet.colorado.edu/en/simulations/lunar-lander),
+the Flash simulation that inspired this port.
