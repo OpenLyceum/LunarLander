@@ -42,9 +42,6 @@ init({
   // Allow the user to switch locale at runtime via the Preferences dialog.
   allowLocaleSwitching: true,
 
-  // Builds the Parallel DOM so Interactive Description content is exposed to assistive tech.
-  supportsInteractiveDescription: true,
-
   // Unmutes tambo at startup. Pair with audioOptions.supportsSound in src/main.ts.
   supportsSound: true,
 
