@@ -19,6 +19,7 @@
 // brand.js MUST be first; importing it runs the whole chain (init→assert→splash→brand) before main.
 import "./brand.js";
 
+import { BooleanProperty } from "scenerystack/axon";
 import { onReadyToLaunch, PreferencesModel, Sim } from "scenerystack/sim";
 import { Tandem } from "scenerystack/tandem";
 import { StringManager } from "./i18n/StringManager.js";
@@ -33,9 +34,13 @@ onReadyToLaunch(() => {
   // Simulation-specific preferences; initial values come from lunarLanderQueryParameters.
   const lunarLanderPreferences = new LunarLanderPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
+  // True while a dialog or menu covers the sim; the flight is held until it closes.
+  const isPopupShowingProperty = new BooleanProperty(false);
+
   const screens = [
     new LunarLanderScreen({
       preferences: lunarLanderPreferences,
+      isSuspendedProperty: isPopupShowingProperty,
       // The screen name Property updates automatically when the locale changes
       name: stringManager.getScreenNames().lunarLanderStringProperty,
       tandem: Tandem.ROOT.createTandem("lunarLanderScreen"),
@@ -71,10 +76,16 @@ onReadyToLaunch(() => {
 
     // Optional: fill in credits shown in Help → About
     credits: {
-      leadDesign: "Mike Dubson (original Flash)",
-      softwareDevelopment: "SceneryStack port",
-      team: "PhET Interactive Simulations",
+      leadDesign: "Mike Dubson (original Flash simulation)",
+      softwareDevelopment: "OpenLyceum (SceneryStack port)",
+      thanks:
+        "Inspired by the original Lunar Lander from PhET Interactive Simulations, University of Colorado Boulder. This is not an official PhET product.",
     },
+  });
+
+  // The top layer always holds the input barrier; any other child is an open popup.
+  sim.topLayer.childrenChangedEmitter.addListener(() => {
+    isPopupShowingProperty.value = sim.topLayer.children.length > 1;
   });
 
   sim.start();

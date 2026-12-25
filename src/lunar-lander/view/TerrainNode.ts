@@ -3,7 +3,7 @@
  *
  * Draws the lunar surface as a softly-rolling, shaded landform (rather than a
  * raw polygon of straight segments), markers highlighting the flat landing
- * pads, and 3-D-shaded boulders. The collision geometry still lives in the
+ * pads with their point values, and 3-D-shaded boulders. The collision geometry still lives in the
  * model (Terrain); this is purely the iconic, Flash-style presentation:
  *   - the silhouette's sharp corners are rounded into hills,
  *   - the body is filled with a sunlit-to-shadow vertical gradient,
@@ -11,10 +11,12 @@
  *   - a sprinkle of craters/speckle gives it a dusty lunar texture,
  *   - boulders are irregular rocks lit from the upper-left.
  */
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import { roundSymmetric, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { Circle, Line, LinearGradient, Node, Path, RadialGradient } from "scenerystack/scenery";
+import { Circle, Line, LinearGradient, Node, Path, RadialGradient, Rectangle, Text } from "scenerystack/scenery";
+import { PhetFont } from "scenerystack/scenery-phet";
 import LunarLanderColors from "../../LunarLanderColors.js";
 import LunarLanderConstants from "../../LunarLanderConstants.js";
 import type { Terrain } from "../model/Terrain.js";
@@ -33,6 +35,12 @@ function mulberry32(seed: number): () => number {
 
 // Largest fillet radius (view px) used to round the terrain's corners into hills.
 const CORNER_RADIUS = 26;
+
+// Pad value badges, in screen px (TerrainNode.setBadgeScale cancels the camera zoom).
+const BADGE_FONT = new PhetFont({ size: 12, weight: "bold" });
+const BADGE_WIDTH = 20;
+const BADGE_HEIGHT = 16;
+const BADGE_GAP = 10; // from the pad surface down to the badge
 
 /** Append a rounded-corner polyline (open) to `shape`: long runs stay straight, corners curve. */
 function appendRoundedTop(shape: Shape, points: Vector2[], maxRadius: number): void {
@@ -58,8 +66,44 @@ function appendRoundedTop(shape: Shape, points: Vector2[], maxRadius: number): v
   shape.lineToPoint(points[points.length - 1] as Vector2);
 }
 
+/** The point value of a pad, hung just below its surface. A used pad shows a check mark instead. */
+class PadBadge extends Node {
+  private readonly valueText: Text;
+  private readonly checkMark: Path;
+
+  public constructor(points: number) {
+    super({ pickable: false });
+    const background = new Rectangle(-BADGE_WIDTH / 2, BADGE_GAP, BADGE_WIDTH, BADGE_HEIGHT, {
+      cornerRadius: 4,
+      fill: LunarLanderColors.landingZoneCasingColorProperty,
+    });
+    this.valueText = new Text(`${points}`, {
+      font: BADGE_FONT,
+      fill: LunarLanderColors.landingZoneColorProperty,
+      center: background.center,
+    });
+    this.checkMark = new Path(new Shape().moveTo(-4, 0).lineTo(-1, 3.5).lineTo(5, -4), {
+      stroke: LunarLanderColors.landingZoneUsedColorProperty,
+      lineWidth: 2.5,
+      center: background.center,
+    });
+    this.children = [background, this.valueText, this.checkMark];
+  }
+
+  public setUsed(isUsed: boolean): void {
+    this.valueText.visible = !isUsed;
+    this.checkMark.visible = isUsed;
+  }
+}
+
 export class TerrainNode extends Node {
-  public constructor(terrain: Terrain, modelViewTransform: ModelViewTransform2) {
+  private readonly padBadges: Node[] = [];
+
+  public constructor(
+    terrain: Terrain,
+    modelViewTransform: ModelViewTransform2,
+    usedZonesProperty: TReadOnlyProperty<ReadonlySet<number>>,
+  ) {
     super({ pickable: false });
 
     // ── Top profile (one point per segment vertex, in view px) ──────────────
@@ -115,13 +159,25 @@ export class TerrainNode extends Node {
       if (segment.kind === "flat") {
         const p0 = modelViewTransform.modelToViewXY(segment.x0, segment.height);
         const p1 = modelViewTransform.modelToViewXY(segment.x1, segment.height);
-        this.addChild(
-          new Line(p0.x, p0.y, p1.x, p1.y, {
-            stroke: LunarLanderColors.landingZoneColorProperty,
-            lineWidth: 4,
-            lineCap: "round",
-          }),
-        );
+        // A dark casing separates the bright marker from the ground and the sky.
+        const casing = new Line(p0.x, p0.y, p1.x, p1.y, {
+          stroke: LunarLanderColors.landingZoneCasingColorProperty,
+          lineWidth: 6,
+          lineCap: "round",
+        });
+        const marker = new Line(p0.x, p0.y, p1.x, p1.y, { lineWidth: 2.5, lineCap: "round" });
+        const badge = new PadBadge(LunarLanderConstants.SPOT_SCORES[segment.zoneIndex] ?? 0);
+        badge.translation = p0.average(p1);
+        this.padBadges.push(badge);
+        this.children = [...this.children, casing, marker, badge];
+
+        usedZonesProperty.link((usedZones) => {
+          const isUsed = usedZones.has(segment.zoneIndex);
+          marker.stroke = isUsed
+            ? LunarLanderColors.landingZoneUsedColorProperty
+            : LunarLanderColors.landingZoneColorProperty;
+          badge.setUsed(isUsed);
+        });
       }
     }
 
@@ -130,6 +186,13 @@ export class TerrainNode extends Node {
       const center = modelViewTransform.modelToViewXY(boulder.x, boulder.surface + boulder.radius);
       const viewRadius = Math.abs(modelViewTransform.modelToViewDeltaX(boulder.radius));
       this.addChild(TerrainNode.buildBoulder(center.x, center.y, viewRadius, boulder.x));
+    }
+  }
+
+  /** Scale the pad badges. Pass the inverse of the camera zoom to keep them a constant size on screen. */
+  public setBadgeScale(scale: number): void {
+    for (const badge of this.padBadges) {
+      badge.setScaleMagnitude(scale);
     }
   }
 

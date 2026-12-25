@@ -73,8 +73,11 @@ const LunarLanderConstants = {
   INITIAL_ANGLE: 0, // rad — upright
   INITIAL_THRUST: 0, // N
 
-  // Collision half-extent of the lander, in model metres (for boulder/terrain tests).
-  LANDER_RADIUS: 6, // m
+  // The model position is the ground-contact point of the feet; the body center
+  // sits this far above it. Boulder tests use a circle around the body center
+  // whose lowest point is level with the feet.
+  LANDER_BODY_HEIGHT: 5.1, // m
+  LANDER_RADIUS: 5.1, // m
 
   // ── Scoring ─────────────────────────────────────────────────────────────────
   // Per-zone point values (see SPOT_SCORES above), indexed by zoneIndex.

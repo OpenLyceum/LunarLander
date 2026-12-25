@@ -4,12 +4,12 @@
     "lunarLander": "Lunar Lander"
   },
   "readouts": {
-    "altitude": "altitude(m)",
-    "range": "range(m)",
-    "vX": "v_x(m/s)",
-    "vY": "v_y(m/s)",
-    "thrust": "thrust(N)",
-    "fuel": "fuel(kg)"
+    "altitude": "altitude (m)",
+    "range": "range (m)",
+    "vX": "v<sub>x</sub> (m/s)",
+    "vY": "v<sub>y</sub> (m/s)",
+    "thrust": "thrust (N)",
+    "fuel": "fuel (kg)"
   },
   "fuelGauge": {
     "full": "F",
@@ -24,6 +24,12 @@
     "tiltRight": "Tilt Right",
     "fullThrust": "Full Thrust"
   },
+  "vectors": {
+    "velocitySymbol": "v",
+    "accelerationSymbol": "a",
+    "velocityLegend": "v: velocity",
+    "accelerationLegend": "a: acceleration"
+  },
   "score": {
     "scoreColon": "score:",
     "softLandingsColon": "soft landings:",
@@ -35,10 +41,17 @@
     "hardLanding": "Hard Landing.",
     "crash1": "Crash landing, legs damaged.",
     "crash2": "Crash landing, crew killed.",
-    "hitBoulder": "Hit boulder. Leg damaged. Fuel lost."
+    "hitBoulder": "Hit boulder. Leg damaged. Fuel lost.",
+    "tooFast": "Too fast.",
+    "tooTiltedPattern": "Tilted too far ({{maxTilt}}° or more).",
+    "tooFastAndTiltedPattern": "Too fast, and tilted too far ({{maxTilt}}° or more).",
+    "offPad": "No points: not on a landing pad.",
+    "usedPad": "No points: this pad was already used.",
+    "outOfFuel": "Out of fuel.",
+    "gameOver": "Game over. Press Reset All to play again."
   },
   "help": {
-    "instructions": "Land in as many different flat zones as you can before your fuel runs out.<br>After landing, take off again by increasing thrust.<br>No credit for landing in the same zone more than once.<br>Extra points for soft landings (v < 2 m/s).<br>Game over if you hit a boulder or crash land (v > 6 m/s).",
+    "instructions": "Land in as many different flat zones as you can before your fuel runs out.<br>After landing, take off again by increasing thrust.<br>No credit for landing in the same zone more than once.<br>Extra points for soft landings (v < 2 m/s).<br>Game over if you hit a boulder or crash (6 m/s or faster, or tilted 11.5° or more).",
     "upDownThrust": "Up / Down arrows: more / less thrust",
     "leftRightTilt": "Left / Right arrows: tilt the lander",
     "spaceFullThrust": "Space bar: toggle full thrust"
@@ -50,8 +63,8 @@
     "thrustDescription": "Increase thrust with the up arrow, or decrease thrust with the down arrow.",
     "tilt": "Tilt left / right",
     "tiltDescription": "Tilt the lander left or right.",
-    "fullThrust": "Toggle full thrust",
-    "fullThrustDescription": "Toggle the engine between full thrust and off."
+    "fullThrust": "Toggle full thrust<br>(if no button has focus)",
+    "fullThrustDescription": "Toggle the engine between full thrust and off. When a button or checkbox has focus, Space activates that control instead."
   },
   "a11y": {
     "lunarLander": {
@@ -62,8 +75,22 @@
       },
       "currentDetails": {
         "beforeStart": "The game has not started. Activate the Start button to begin flying.",
-        "inFlight": "Lander in flight. Altitude {{altitude}} meters, horizontal range {{range}} meters. Horizontal velocity {{vx}} meters per second, vertical velocity {{vy}} meters per second. Thrust {{thrust}} newtons. Fuel {{fuel}} kilograms. Score {{score}}.",
-        "landed": "Lander on the surface. Fuel {{fuel}} kilograms. Score {{score}}."
+        "inFlight": "Lander in flight. Altitude {{altitude}} meters, horizontal position {{range}} meters from the left edge. Horizontal velocity {{vx}} meters per second, vertical velocity {{vy}} meters per second. {{tilt}} Thrust {{thrust}} newtons. Fuel {{fuel}} kilograms. {{pad}} Score {{score}}.",
+        "landed": "Lander on the surface. Fuel {{fuel}} kilograms. {{pad}} Score {{score}}.",
+        "landedWithoutFuel": "Game over. The lander is on the surface with no fuel left. Final score {{score}}. Use Reset All to play again.",
+        "crashed": "Game over. The lander crashed. {{reason}} Final score {{score}}. Use Reset All to play again.",
+        "hitBoulder": "Game over. The lander hit a boulder. Final score {{score}}. Use Reset All to play again."
+      },
+      "tilt": {
+        "upright": "Upright.",
+        "left": "Tilted {{angle}} degrees left.",
+        "right": "Tilted {{angle}} degrees right."
+      },
+      "nearestPad": {
+        "below": "Above an unused landing pad worth {{points}} points.",
+        "left": "Nearest unused pad, worth {{points}} points, is {{distance}} meters to the left.",
+        "right": "Nearest unused pad, worth {{points}} points, is {{distance}} meters to the right.",
+        "none": "No unused landing pads remain."
       },
       "flightControlsHeading": "Flight Controls",
       "flightControlsHelpText": "Fly the lander with these buttons, or with the keyboard arrow keys and space bar.",
@@ -74,11 +101,11 @@
       "fullThrustHelpText": "Toggle the engine between full thrust and off.",
       "vectorsHelpText": "Show or hide the velocity and acceleration arrows on the lander.",
       "alerts": {
-        "started": "Liftoff. Use thrust and tilt to control your descent.",
+        "started": "Descent started. Use thrust and tilt to control your descent.",
         "softLanding": "Soft landing at {{speed}} meters per second. Score {{score}}.",
         "hardLanding": "Hard landing at {{speed}} meters per second. Score {{score}}.",
-        "crash": "Crash landing at {{speed}} meters per second. Game over.",
-        "hitBoulder": "Hit a boulder. A leg is damaged and fuel is lost. Game over.",
+        "crash": "Crash landing at {{speed}} meters per second.",
+        "hitBoulder": "Hit a boulder. A leg is damaged and fuel is lost.",
         "lowFuel": "Fuel is running low.",
         "outOfFuel": "Out of fuel. The engine has shut down."
       },

@@ -6,8 +6,8 @@
   "readouts": {
     "altitude": "altitude (m)",
     "range": "portée (m)",
-    "vX": "v_x (m/s)",
-    "vY": "v_y (m/s)",
+    "vX": "v<sub>x</sub> (m/s)",
+    "vY": "v<sub>y</sub> (m/s)",
     "thrust": "poussée (N)",
     "fuel": "carburant (kg)"
   },
@@ -24,6 +24,12 @@
     "tiltRight": "Incliner à droite",
     "fullThrust": "Poussée maximale"
   },
+  "vectors": {
+    "velocitySymbol": "v",
+    "accelerationSymbol": "a",
+    "velocityLegend": "v : vitesse",
+    "accelerationLegend": "a : accélération"
+  },
   "score": {
     "scoreColon": "Score :",
     "softLandingsColon": "alunissages en douceur :",
@@ -35,13 +41,20 @@
     "hardLanding": "Alunissage éprouvant.",
     "crash1": "Petit crash, pieds cassés.",
     "crash2": "Gros crash, équipage tué.",
-    "hitBoulder": "Choc contre un rocher. Pieds cassés. Carburant perdu."
+    "hitBoulder": "Choc contre un rocher. Pieds cassés. Carburant perdu.",
+    "tooFast": "Trop rapide.",
+    "tooTiltedPattern": "Trop incliné ({{maxTilt}}° ou plus).",
+    "tooFastAndTiltedPattern": "Trop rapide et trop incliné ({{maxTilt}}° ou plus).",
+    "offPad": "Aucun point : hors d'une aire d'alunissage.",
+    "usedPad": "Aucun point : cette aire a déjà été utilisée.",
+    "outOfFuel": "Panne sèche.",
+    "gameOver": "Fin de partie. Appuyez sur Tout réinitialiser pour rejouer."
   },
   "help": {
-    "instructions": "Posez-vous dans le plus de zones plates différentes possible avant la panne sèche.<br>Après l'alunissage, redécollez en augmentant la poussée.<br>Aucun point pour un alunissage répété dans la même zone.<br>Points bonus pour un alunissage en douceur (v < 2 m/s).<br>Fin de partie si choc contre un rocher ou alunissage éprouvant (v > 6 m/s).",
+    "instructions": "Posez-vous dans le plus de zones plates différentes possible avant la panne sèche.<br>Après l'alunissage, redécollez en augmentant la poussée.<br>Aucun point pour un alunissage répété dans la même zone.<br>Points bonus pour un alunissage en douceur (v < 2 m/s).<br>Fin de partie si vous heurtez un rocher ou si vous vous écrasez (6 m/s ou plus, ou inclinaison de 11.5° ou plus).",
     "upDownThrust": "Flèches Haut / Bas : plus / moins de poussée",
     "leftRightTilt": "Flèches Gauche / Droite : incliner le vaisseau",
-    "spaceFullThrust": "Barre d'espace : poussée maximale"
+    "spaceFullThrust": "Barre d'espace : poussée maximale / arrêt du moteur"
   },
   "keyboardHelp": {
     "flightControlsHeading": "Commandes de vol",
@@ -50,8 +63,8 @@
     "thrustDescription": "Augmentez la poussée avec la flèche haut, ou diminuez-la avec la flèche bas.",
     "tilt": "Incliner à gauche / droite",
     "tiltDescription": "Inclinez l'alunisseur à gauche ou à droite.",
-    "fullThrust": "Activer la poussée maximale",
-    "fullThrustDescription": "Basculez le moteur entre la poussée maximale et l'arrêt."
+    "fullThrust": "Poussée maximale / arrêt<br>(si aucun bouton n'est ciblé)",
+    "fullThrustDescription": "Basculez le moteur entre la poussée maximale et l'arrêt. Si un bouton ou une case à cocher a le focus, la barre d'espace active plutôt cette commande."
   },
   "a11y": {
     "lunarLander": {
@@ -62,8 +75,22 @@
       },
       "currentDetails": {
         "beforeStart": "La partie n'a pas commencé. Activez le bouton Départ pour commencer à voler.",
-        "inFlight": "Alunisseur en vol. Altitude {{altitude}} mètres, portée horizontale {{range}} mètres. Vitesse horizontale {{vx}} mètres par seconde, vitesse verticale {{vy}} mètres par seconde. Poussée {{thrust}} newtons. Carburant {{fuel}} kilogrammes. Score {{score}}.",
-        "landed": "Alunisseur posé sur la surface. Carburant {{fuel}} kilogrammes. Score {{score}}."
+        "inFlight": "Alunisseur en vol. Altitude {{altitude}} mètres, position horizontale à {{range}} mètres du bord gauche. Vitesse horizontale {{vx}} mètres par seconde, vitesse verticale {{vy}} mètres par seconde. {{tilt}} Poussée {{thrust}} newtons. Carburant {{fuel}} kilogrammes. {{pad}} Score {{score}}.",
+        "landed": "Alunisseur posé sur la surface. Carburant {{fuel}} kilogrammes. {{pad}} Score {{score}}.",
+        "landedWithoutFuel": "Fin de partie. L'alunisseur est posé sur la surface, sans carburant. Score final {{score}}. Utilisez Tout réinitialiser pour rejouer.",
+        "crashed": "Fin de partie. L'alunisseur s'est écrasé. {{reason}} Score final {{score}}. Utilisez Tout réinitialiser pour rejouer.",
+        "hitBoulder": "Fin de partie. L'alunisseur a heurté un rocher. Score final {{score}}. Utilisez Tout réinitialiser pour rejouer."
+      },
+      "tilt": {
+        "upright": "Vertical.",
+        "left": "Incliné de {{angle}} degrés à gauche.",
+        "right": "Incliné de {{angle}} degrés à droite."
+      },
+      "nearestPad": {
+        "below": "Au-dessus d'une aire inutilisée valant {{points}} points.",
+        "left": "L'aire inutilisée la plus proche, valant {{points}} points, est à {{distance}} mètres à gauche.",
+        "right": "L'aire inutilisée la plus proche, valant {{points}} points, est à {{distance}} mètres à droite.",
+        "none": "Il ne reste aucune aire inutilisée."
       },
       "flightControlsHeading": "Commandes de vol",
       "flightControlsHelpText": "Pilotez l'alunisseur avec ces boutons, ou avec les touches fléchées et la barre d'espace.",
@@ -74,11 +101,11 @@
       "fullThrustHelpText": "Basculer le moteur entre poussée maximale et arrêt.",
       "vectorsHelpText": "Afficher ou masquer les flèches de vitesse et d'accélération sur l'alunisseur.",
       "alerts": {
-        "started": "Décollage. Utilisez la poussée et l'inclinaison pour contrôler votre descente.",
+        "started": "Début de la descente. Utilisez la poussée et l'inclinaison pour contrôler votre descente.",
         "softLanding": "Alunissage en douceur à {{speed}} mètres par seconde. Score {{score}}.",
         "hardLanding": "Alunissage éprouvant à {{speed}} mètres par seconde. Score {{score}}.",
-        "crash": "Alunissage manqué à {{speed}} mètres par seconde. Fin de partie.",
-        "hitBoulder": "Choc contre un rocher. Un pied est endommagé et du carburant est perdu. Fin de partie.",
+        "crash": "Alunissage manqué à {{speed}} mètres par seconde.",
+        "hitBoulder": "Choc contre un rocher. Un pied est endommagé et du carburant est perdu.",
         "lowFuel": "Le carburant est presque épuisé.",
         "outOfFuel": "Panne sèche. Le moteur s'est arrêté."
       },

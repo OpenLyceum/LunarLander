@@ -3,7 +3,7 @@
  *
  * Procedurally synthesized sound (the original Flash audio assets are locked in
  * the .fla and could not be extracted). Uses tambo oscillators + a noise burst:
- *   - a continuous thrust drone whose level tracks the effective thrust,
+ *   - a continuous thrust drone whose level tracks the effective thrust (silent while paused),
  *   - a short RCS blip on each tilt,
  *   - a low-fuel / empty-tank alarm beep,
  *   - a noise burst on explosion.
@@ -48,11 +48,19 @@ export class LunarLanderSoundView {
     this.alarm.play();
     this.explosion.start();
 
-    // Thrust drone tracks the effective thrust fraction.
-    Multilink.multilink([model.lander.thrustProperty, model.lander.remainingFuelProperty], (thrust, fuel) => {
-      const fraction = fuel > 0 ? thrust / MAX_THRUST : 0;
-      this.thrust.setOutputLevel(fraction > 0.01 ? 0.18 * fraction : 0, 0.05);
-    });
+    // Thrust drone tracks the effective thrust fraction while time is running.
+    Multilink.multilink(
+      [
+        model.lander.thrustProperty,
+        model.lander.remainingFuelProperty,
+        model.timer.isPlayingProperty,
+        model.isSuspendedProperty,
+      ],
+      (thrust, fuel, isPlaying, isSuspended) => {
+        const fraction = isPlaying && !isSuspended && fuel > 0 ? thrust / MAX_THRUST : 0;
+        this.thrust.setOutputLevel(fraction > 0.01 ? 0.18 * fraction : 0, 0.05);
+      },
+    );
 
     // RCS blip on each tilt.
     model.tiltEmitter.addListener(() => {

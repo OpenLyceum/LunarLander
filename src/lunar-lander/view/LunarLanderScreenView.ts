@@ -6,6 +6,7 @@
  * panel, score, on-screen throttle controls, and the global keyboard controls.
  * Overlays and sound are layered on in later steps.
  */
+import { DerivedProperty } from "scenerystack/axon";
 import { Bounds2, Matrix3, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
@@ -14,14 +15,17 @@ import { HBox, HotkeyData, KeyboardListener, Node } from "scenerystack/scenery";
 import { PlayPauseButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/LunarLanderButtonOptions.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LunarLanderConstants from "../../LunarLanderConstants.js";
+import { CrashCause } from "../model/CrashCause.js";
 import { CrashState } from "../model/CrashState.js";
 import type { LunarLanderModel } from "../model/LunarLanderModel.js";
 import { ControlPanel } from "./ControlPanel.js";
 import { ExplosionNode } from "./ExplosionNode.js";
 import { LanderNode } from "./LanderNode.js";
+import { createLandingReasonProperty, getTiltText } from "./LandingOutcomeText.js";
 import { fullThrustHotkeyData, LunarLanderKey, thrustHotkeyData, tiltHotkeyData } from "./LunarLanderHotkeyData.js";
 import { LunarLanderScreenSummaryContent } from "./LunarLanderScreenSummaryContent.js";
 import { LunarLanderSoundView } from "./LunarLanderSoundView.js";
@@ -51,9 +55,11 @@ export class LunarLanderScreenView extends ScreenView {
   protected readonly modelViewTransform: ModelViewTransform2;
   protected readonly playAreaViewBounds: Bounds2;
   protected readonly model: LunarLanderModel;
-  // Holds the world-space scene (terrain, vectors, lander, explosion); its matrix
+  // Holds the world-space scene (terrain, lander, explosion); its matrix
   // is the camera that zooms toward the landing site as the lander descends.
   private readonly worldNode: Node;
+  private readonly terrainNode: TerrainNode;
+  private readonly vectorsNode: VectorsNode;
   private readonly landerNode: LanderNode;
   private readonly explosionNode: ExplosionNode;
   private readonly soundView: LunarLanderSoundView;
@@ -102,22 +108,23 @@ export class LunarLanderScreenView extends ScreenView {
     this.modelViewTransform = ModelViewTransform2.createRectangleInvertedYMapping(modelBounds, this.playAreaViewBounds);
 
     const starfield = new StarfieldNode(layoutBounds);
-    const terrainNode = new TerrainNode(model.terrain, this.modelViewTransform);
-    const vectorsNode = new VectorsNode(model, this.modelViewTransform);
+    this.terrainNode = new TerrainNode(model.terrain, this.modelViewTransform, model.scoreKeeper.usedZonesProperty);
+    this.vectorsNode = new VectorsNode(model);
     this.landerNode = new LanderNode(model, this.modelViewTransform);
     this.explosionNode = new ExplosionNode(model, this.modelViewTransform);
 
     // World layer carries everything anchored to model space; the camera matrix
     // applied to it zooms in on the landing site. The camera node clips to the
     // play area so the zoomed world never spills under the panels or off the top.
-    this.worldNode = new Node({ children: [terrainNode, vectorsNode, this.landerNode, this.explosionNode] });
+    // The vectors sit above the world layer, unzoomed, so their scale stays fixed.
+    this.worldNode = new Node({ children: [this.terrainNode, this.landerNode, this.explosionNode] });
     const cameraNode = new Node({
-      children: [this.worldNode],
+      children: [this.worldNode, this.vectorsNode],
       clipArea: Shape.bounds(this.playAreaViewBounds),
     });
     // Start centred on the lander; the dead-zone tracking takes over from there.
-    this.cameraFocusX = model.lander.positionProperty.value.x;
-    model.lander.positionProperty.link(() => this.updateCamera());
+    this.cameraFocusX = model.lander.displayPositionProperty.value.x;
+    model.lander.displayPositionProperty.link(() => this.updateCamera());
 
     const messageNode = new MessageNode(
       model,
@@ -148,10 +155,13 @@ export class LunarLanderScreenView extends ScreenView {
       accessibleName: a11y.resetAllStringProperty,
     });
 
-    // Play/Pause drives the model directly; only meaningful once the game has started.
+    // Play/Pause drives the model directly; only meaningful while a game is under way.
     const playPauseButton = new PlayPauseButton(model.timer.isPlayingProperty, {
       radius: 23,
-      enabledProperty: model.hasStartedProperty,
+      enabledProperty: new DerivedProperty(
+        [model.hasStartedProperty, model.isGameOverProperty],
+        (hasStarted, isGameOver) => hasStarted && !isGameOver,
+      ),
       tandem: providedOptions.tandem.createTandem("playPauseButton"),
       startPlayingAccessibleName: a11y.playPauseStartStringProperty,
       endPlayingAccessibleName: a11y.playPauseEndStringProperty,
@@ -165,7 +175,13 @@ export class LunarLanderScreenView extends ScreenView {
       bottom: layoutBounds.maxY - margin,
     });
 
-    const startOverlay = new StartOverlayNode(model, this.playAreaViewBounds, () => model.startGame());
+    const startOverlay = new StartOverlayNode(model, this.playAreaViewBounds, (startedFromFocus) => {
+      model.startGame();
+      // Leave the focus alone after a mouse or touch start, so no highlight appears.
+      if (startedFromFocus) {
+        throttleControl.focusFlightControls();
+      }
+    });
 
     this.soundView = new LunarLanderSoundView(model);
 
@@ -199,7 +215,10 @@ export class LunarLanderScreenView extends ScreenView {
    * they stay silent during a reset (which moves the same Properties backwards).
    */
   private addAccessibleAlerts(model: LunarLanderModel): void {
-    const alerts = StringManager.getInstance().getLunarLanderA11yStrings().alerts;
+    const strings = StringManager.getInstance();
+    const alerts = strings.getLunarLanderA11yStrings().alerts;
+    const gameOverStringProperty = strings.getMessageStrings().gameOverStringProperty;
+    const landingReasonProperty = createLandingReasonProperty(model);
 
     // Game start (Start button or first liftoff).
     model.hasStartedProperty.lazyLink((started) => {
@@ -214,8 +233,8 @@ export class LunarLanderScreenView extends ScreenView {
       if (crashState === CrashState.IN_FLIGHT) {
         return;
       }
-      if (model.hitBoulderProperty.value) {
-        this.addAccessibleResponse(alerts.hitBoulderStringProperty.value);
+      if (model.crashCauseProperty.value === CrashCause.BOULDER) {
+        this.addAccessibleResponse(`${alerts.hitBoulderStringProperty.value} ${gameOverStringProperty.value}`);
         return;
       }
       const pattern =
@@ -224,12 +243,23 @@ export class LunarLanderScreenView extends ScreenView {
           : crashState === CrashState.HARD_LANDED
             ? alerts.hardLandingStringProperty.value
             : alerts.crashStringProperty.value;
+      const outcome = StringUtils.fillIn(pattern, {
+        speed: toFixed(model.landingSpeedProperty.value, 1),
+        score: model.scoreKeeper.scoreProperty.value,
+      });
+      const gameOver = model.isGameOverProperty.value ? gameOverStringProperty.value : "";
       this.addAccessibleResponse(
-        StringUtils.fillIn(pattern, {
-          speed: toFixed(model.landingSpeedProperty.value, 1),
-          score: model.scoreKeeper.scoreProperty.value,
-        }),
+        [outcome, landingReasonProperty.value, gameOver].filter((sentence) => sentence.length > 0).join(" "),
       );
+    });
+
+    // Reusing one Utterance means that only the final tilt is read while a control is held.
+    const tiltUtterance = new Utterance();
+    model.tiltEmitter.addListener(() => {
+      if (model.crashStateProperty.value === CrashState.IN_FLIGHT) {
+        tiltUtterance.alert = getTiltText(model);
+        this.addAccessibleResponse(tiltUtterance);
+      }
     });
 
     // Only engine consumption emits out-of-fuel; crash damage stays silent.
@@ -239,7 +269,10 @@ export class LunarLanderScreenView extends ScreenView {
       }
     });
     model.outOfFuelEmitter.addListener(() => {
-      this.addAccessibleResponse(alerts.outOfFuelStringProperty.value);
+      const outOfFuel = alerts.outOfFuelStringProperty.value;
+      this.addAccessibleResponse(
+        model.isGameOverProperty.value ? `${outOfFuel} ${gameOverStringProperty.value}` : outOfFuel,
+      );
     });
   }
 
@@ -268,10 +301,11 @@ export class LunarLanderScreenView extends ScreenView {
     });
     KeyboardListener.createGlobal(this, {
       keyStringProperties: HotkeyData.combineKeyStringProperties([fullThrustHotkeyData]),
-      // Space remains a single toggle even when held. A focused button already
-      // activates on Space, so let its own listener handle that activation.
+      // Space remains a single toggle even when held. A focused button or checkbox
+      // already activates on Space, so let its own listener handle that activation.
       fire: (event) => {
-        if (!(event?.target instanceof HTMLButtonElement)) {
+        const target = event?.target;
+        if (!(target instanceof HTMLButtonElement || target instanceof HTMLInputElement)) {
           model.toggleFullThrust();
         }
       },
@@ -300,7 +334,7 @@ export class LunarLanderScreenView extends ScreenView {
    * sideways too); the x-translation c centres the lander's column on-screen.
    */
   private updateCamera(): void {
-    const position = this.model.lander.positionProperty.value;
+    const position = this.model.lander.displayPositionProperty.value;
     const surfaceY = this.model.terrain.surfaceY(position.x);
     const altitude = Math.max(0, position.y - surfaceY);
 
@@ -359,6 +393,13 @@ export class LunarLanderScreenView extends ScreenView {
     // preserve the surface-anchored camera used for descent and touchdown.
     const verticalTranslation = Math.max(f.y * (1 - z), targetY - z * v.y);
     this.worldNode.matrix = Matrix3.rowMajor(z, 0, c, 0, z, verticalTranslation, 0, 0, 1);
+
+    // Keep the badges and arrows a constant size on screen.
+    this.terrainNode.setBadgeScale(1 / z);
+    const bodyCenter = this.modelViewTransform.modelToViewPosition(
+      position.plusXY(0, LunarLanderConstants.LANDER_BODY_HEIGHT),
+    );
+    this.vectorsNode.setOrigin(this.worldNode.matrix.timesVector2(bodyCenter));
   }
 
   public reset(): void {
@@ -366,7 +407,7 @@ export class LunarLanderScreenView extends ScreenView {
     this.explosionNode.reset();
     // Recentre the camera on the (reset) lander rather than leaving it wherever
     // the player last panned to.
-    this.cameraFocusX = this.model.lander.positionProperty.value.x;
+    this.cameraFocusX = this.model.lander.displayPositionProperty.value.x;
     this.updateCamera();
   }
 

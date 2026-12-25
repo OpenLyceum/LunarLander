@@ -2,7 +2,8 @@
  * MessageNode.ts
  *
  * A transient banner shown after the lander touches down: the landing result
- * (soft / hard / crash / boulder) plus the touchdown speed. Derived entirely
+ * (soft / hard / crash / boulder), the reason for a crash or a missing score, the
+ * touchdown speed, and a restart prompt once the game is over. Derived entirely
  * from model state, so it updates with the crash state and the locale.
  */
 import { DerivedProperty } from "scenerystack/axon";
@@ -15,10 +16,13 @@ import { Panel } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import LunarLanderColors from "../../LunarLanderColors.js";
 import LunarLanderConstants from "../../LunarLanderConstants.js";
+import { CrashCause } from "../model/CrashCause.js";
 import { CrashState } from "../model/CrashState.js";
 import type { LunarLanderModel } from "../model/LunarLanderModel.js";
+import { createLandingReasonProperty } from "./LandingOutcomeText.js";
 
 const { FATAL_SPEED } = LunarLanderConstants;
+const TEXT_MAX_WIDTH = 560;
 
 export class MessageNode extends Node {
   public constructor(model: LunarLanderModel, center: Vector2) {
@@ -30,7 +34,7 @@ export class MessageNode extends Node {
     const resultProperty = new DerivedProperty(
       [
         model.crashStateProperty,
-        model.hitBoulderProperty,
+        model.crashCauseProperty,
         model.landingSpeedProperty,
         m.softLandingStringProperty,
         m.hardLandingStringProperty,
@@ -38,8 +42,8 @@ export class MessageNode extends Node {
         m.crash2StringProperty,
         m.hitBoulderStringProperty,
       ],
-      (state, hitBoulder, speed, soft, hard, crash1, crash2, boulder) => {
-        if (hitBoulder) {
+      (state, crashCause, speed, soft, hard, crash1, crash2, boulder) => {
+        if (crashCause === CrashCause.BOULDER) {
           return boulder;
         }
         if (state === CrashState.SOFT_LANDED) {
@@ -60,6 +64,17 @@ export class MessageNode extends Node {
       (pattern, speed) => StringUtils.fillIn(pattern, { speed: toFixed(speed, 2) }),
     );
 
+    const reasonProperty = createLandingReasonProperty(model);
+    const outOfFuelVisibleProperty = new DerivedProperty(
+      [model.isGameOverProperty, model.crashStateProperty],
+      (isGameOver, state) => isGameOver && state !== CrashState.CRASH_LANDED,
+    );
+    const detailOptions = {
+      font: new PhetFont(14),
+      fill: LunarLanderColors.foregroundColorProperty,
+      maxWidth: TEXT_MAX_WIDTH,
+    };
+
     const content = new VBox({
       align: "center",
       spacing: 4,
@@ -67,8 +82,19 @@ export class MessageNode extends Node {
         new Text(resultProperty, {
           font: new PhetFont({ size: 18, weight: "bold" }),
           fill: LunarLanderColors.foregroundColorProperty,
+          maxWidth: TEXT_MAX_WIDTH,
         }),
-        new Text(speedProperty, { font: new PhetFont(14), fill: LunarLanderColors.foregroundColorProperty }),
+        new Text(reasonProperty, {
+          ...detailOptions,
+          visibleProperty: new DerivedProperty([reasonProperty], (reason) => reason.length > 0),
+        }),
+        new Text(speedProperty, detailOptions),
+        new Text(m.outOfFuelStringProperty, { ...detailOptions, visibleProperty: outOfFuelVisibleProperty }),
+        new Text(m.gameOverStringProperty, {
+          ...detailOptions,
+          font: new PhetFont({ size: 16, weight: "bold" }),
+          visibleProperty: model.isGameOverProperty,
+        }),
       ],
     });
 
@@ -82,8 +108,8 @@ export class MessageNode extends Node {
     this.addChild(panel);
 
     // Re-center whenever the content changes (and on locale change).
-    resultProperty.link(() => {
-      this.center = center;
+    panel.localBoundsProperty.link(() => {
+      panel.center = center;
     });
   }
 }

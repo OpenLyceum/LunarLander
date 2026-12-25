@@ -14,7 +14,7 @@ import LunarLanderColors from "../../LunarLanderColors.js";
 import type { LunarLanderModel } from "../model/LunarLanderModel.js";
 
 export class StartOverlayNode extends Node {
-  public constructor(model: LunarLanderModel, playAreaBounds: Bounds2, onStart: () => void) {
+  public constructor(model: LunarLanderModel, playAreaBounds: Bounds2, onStart: (startedFromFocus: boolean) => void) {
     const visibleProperty = new DerivedProperty([model.hasStartedProperty], (started) => !started);
     super({ visibleProperty });
 
@@ -50,11 +50,12 @@ export class StartOverlayNode extends Node {
 
     // Iconic right-pointing "play" triangle.
     const playIcon = new Path(new PlayIconShape(26, 32), { fill: LunarLanderColors.playIconColorProperty });
-    const startButton = new RoundPushButton({
+    const startButton: RoundPushButton = new RoundPushButton({
       content: playIcon,
       baseColor: LunarLanderColors.startButtonColorProperty,
       radius: 36,
-      listener: onStart,
+      // Starting hides this button, so report whether keyboard focus has to move elsewhere.
+      listener: () => onStart(startButton.isFocused()),
       accessibleName: controls.startStringProperty,
     });
 

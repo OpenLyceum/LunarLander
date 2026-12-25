@@ -5,6 +5,7 @@
  * left/right, and a full-thrust toggle. Each button calls the same model method
  * the keyboard does, so touch and keyboard stay in sync.
  */
+import { DerivedProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
 import { HBox, Node, Path, VBox } from "scenerystack/scenery";
 import { ArrowButton, RectangularPushButton } from "scenerystack/sun";
@@ -16,11 +17,16 @@ const HOLD_DELAY = 350; // ms before press-and-hold begins repeating
 const HOLD_INTERVAL = 120; // ms between repeats while held
 
 export class ThrottleControlNode extends VBox {
+  private readonly fullThrustButton: RectangularPushButton;
+
   public constructor(model: LunarLanderModel) {
     const controls = StringManager.getInstance().getControlStrings();
     const a11y = StringManager.getInstance().getLunarLanderA11yStrings();
 
+    const enabledProperty = DerivedProperty.not(model.isGameOverProperty);
+
     const arrowOptions = {
+      enabledProperty,
       baseColor: LunarLanderColors.controlButtonColorProperty,
       fireOnHold: true,
       fireOnHoldDelay: HOLD_DELAY,
@@ -54,13 +60,14 @@ export class ThrottleControlNode extends VBox {
     const row: Node = new HBox({ spacing: 10, align: "center", children: [tiltLeft, thrustColumn, tiltRight] });
 
     // A flame icon (matching the lander's own plume) stands in for "full thrust".
-    const fullThrust = new RectangularPushButton({
+    const fullThrustButton = new RectangularPushButton({
       content: ThrottleControlNode.createFlameIcon(),
       baseColor: LunarLanderColors.controlButtonColorProperty,
       xMargin: 12,
       yMargin: 6,
       accessibleName: controls.fullThrustStringProperty,
       accessibleHelpText: a11y.fullThrustHelpTextStringProperty,
+      enabledProperty,
       listener: () => model.toggleFullThrust(),
     });
 
@@ -69,10 +76,19 @@ export class ThrottleControlNode extends VBox {
     super({
       spacing: 8,
       align: "center",
-      children: [row, fullThrust],
+      children: [row, fullThrustButton],
       accessibleHeading: a11y.flightControlsHeadingStringProperty,
       accessibleHelpText: a11y.flightControlsHelpTextStringProperty,
     });
+    this.fullThrustButton = fullThrustButton;
+  }
+
+  /**
+   * Move keyboard focus into the flight controls. The full-thrust button is the
+   * target because Space then does the same thing as the global Space shortcut.
+   */
+  public focusFlightControls(): void {
+    this.fullThrustButton.focus();
   }
 
   /** A small upward-pointing flame (outer plume / mid / hot core), in view pixels. */

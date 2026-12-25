@@ -65,19 +65,38 @@ export class Terrain {
     return 0;
   }
 
+  /**
+   * The pad closest to x among those not in `excludedZones`, or null if none is left.
+   * `offset` is the signed distance (m) from x to the pad's nearest edge: positive
+   * to the right, 0 when x is over the pad.
+   */
+  public nearestPad(x: number, excludedZones: ReadonlySet<number>): { zoneIndex: number; offset: number } | null {
+    let nearest: { zoneIndex: number; offset: number } | null = null;
+    for (const segment of this.data.segments) {
+      if (segment.kind !== "flat" || excludedZones.has(segment.zoneIndex)) {
+        continue;
+      }
+      const offset = Math.max(segment.x0 - x, 0) + Math.min(segment.x1 - x, 0);
+      if (nearest === null || Math.abs(offset) < Math.abs(nearest.offset)) {
+        nearest = { zoneIndex: segment.zoneIndex, offset };
+      }
+    }
+    return nearest;
+  }
+
   /** The center of a boulder in absolute model coordinates. */
   private boulderCenterY(boulder: Boulder): number {
     return boulder.surface + boulder.radius;
   }
 
   /**
-   * True if a lander of the given collision radius, centered at (x, yAbs),
-   * intersects any boulder.
+   * True if a lander of the given collision radius, with its body centered at
+   * (x, yCenter), intersects any boulder.
    */
-  public boulderHit(x: number, yAbs: number, landerRadius: number): boolean {
+  public boulderHit(x: number, yCenter: number, landerRadius: number): boolean {
     for (const boulder of this.data.boulders) {
       const dx = x - boulder.x;
-      const dy = yAbs - this.boulderCenterY(boulder);
+      const dy = yCenter - this.boulderCenterY(boulder);
       const sum = boulder.radius + landerRadius;
       if (dx * dx + dy * dy <= sum * sum) {
         return true;

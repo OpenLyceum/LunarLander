@@ -4,12 +4,12 @@
     "lunarLander": "Módulo Lunar"
   },
   "readouts": {
-    "altitude": "altitud(m)",
-    "range": "alcance(m)",
-    "vX": "v_x(m/s)",
-    "vY": "v_y(m/s)",
-    "thrust": "empuje(N)",
-    "fuel": "combustible(kg)"
+    "altitude": "altitud (m)",
+    "range": "alcance (m)",
+    "vX": "v<sub>x</sub> (m/s)",
+    "vY": "v<sub>y</sub> (m/s)",
+    "thrust": "empuje (N)",
+    "fuel": "combustible (kg)"
   },
   "fuelGauge": {
     "full": "L",
@@ -24,6 +24,12 @@
     "tiltRight": "Inclinar a la derecha",
     "fullThrust": "Empuje máximo"
   },
+  "vectors": {
+    "velocitySymbol": "v",
+    "accelerationSymbol": "a",
+    "velocityLegend": "v: velocidad",
+    "accelerationLegend": "a: aceleración"
+  },
   "score": {
     "scoreColon": "puntuación:",
     "softLandingsColon": "aterrizajes suaves:",
@@ -35,10 +41,17 @@
     "hardLanding": "Aterrizaje brusco.",
     "crash1": "Aterrizaje forzoso, patas dañadas.",
     "crash2": "Aterrizaje forzoso, tripulación muerta.",
-    "hitBoulder": "Chocaste con una roca. Pata dañada. Combustible perdido."
+    "hitBoulder": "Chocaste con una roca. Pata dañada. Combustible perdido.",
+    "tooFast": "Demasiado rápido.",
+    "tooTiltedPattern": "Demasiado inclinado ({{maxTilt}}° o más).",
+    "tooFastAndTiltedPattern": "Demasiado rápido y demasiado inclinado ({{maxTilt}}° o más).",
+    "offPad": "Sin puntos: fuera de una plataforma de aterrizaje.",
+    "usedPad": "Sin puntos: esta plataforma ya se usó.",
+    "outOfFuel": "Sin combustible.",
+    "gameOver": "Fin del juego. Pulsa Restablecer todo para volver a jugar."
   },
   "help": {
-    "instructions": "Aterriza en tantas zonas planas diferentes como puedas antes de que se agote el combustible.<br>Después de aterrizar, despega de nuevo aumentando el empuje.<br>No hay crédito por aterrizar en la misma zona más de una vez.<br>Puntos extra por aterrizajes suaves (v < 2 m/s).<br>Fin del juego si chocas con una roca o aterrizas bruscamente (v > 6 m/s).",
+    "instructions": "Aterriza en tantas zonas planas diferentes como puedas antes de que se agote el combustible.<br>Después de aterrizar, despega de nuevo aumentando el empuje.<br>No hay crédito por aterrizar en la misma zona más de una vez.<br>Puntos extra por aterrizajes suaves (v < 2 m/s).<br>Fin del juego si chocas con una roca o te estrellas (6 m/s o más, o una inclinación de 11.5° o más).",
     "upDownThrust": "Flechas arriba / abajo: más / menos empuje",
     "leftRightTilt": "Flechas izquierda / derecha: inclinar el módulo",
     "spaceFullThrust": "Barra espaciadora: activar/desactivar empuje máximo"
@@ -50,8 +63,8 @@
     "thrustDescription": "Aumenta el empuje con la flecha arriba, o disminúyelo con la flecha abajo.",
     "tilt": "Inclinar a la izquierda / derecha",
     "tiltDescription": "Inclina el módulo a la izquierda o a la derecha.",
-    "fullThrust": "Activar/desactivar empuje máximo",
-    "fullThrustDescription": "Alterna el motor entre empuje máximo y apagado."
+    "fullThrust": "Activar/desactivar empuje máximo<br>(si ningún botón tiene el foco)",
+    "fullThrustDescription": "Alterna el motor entre empuje máximo y apagado. Si un botón o una casilla tiene el foco, la barra espaciadora activa ese control."
   },
   "a11y": {
     "lunarLander": {
@@ -62,8 +75,22 @@
       },
       "currentDetails": {
         "beforeStart": "El juego no ha comenzado. Activa el botón Iniciar para empezar a volar.",
-        "inFlight": "Módulo en vuelo. Altitud {{altitude}} metros, alcance horizontal {{range}} metros. Velocidad horizontal {{vx}} metros por segundo, velocidad vertical {{vy}} metros por segundo. Empuje {{thrust}} newtons. Combustible {{fuel}} kilogramos. Puntuación {{score}}.",
-        "landed": "Módulo en la superficie. Combustible {{fuel}} kilogramos. Puntuación {{score}}."
+        "inFlight": "Módulo en vuelo. Altitud {{altitude}} metros, posición horizontal a {{range}} metros del borde izquierdo. Velocidad horizontal {{vx}} metros por segundo, velocidad vertical {{vy}} metros por segundo. {{tilt}} Empuje {{thrust}} newtons. Combustible {{fuel}} kilogramos. {{pad}} Puntuación {{score}}.",
+        "landed": "Módulo en la superficie. Combustible {{fuel}} kilogramos. {{pad}} Puntuación {{score}}.",
+        "landedWithoutFuel": "Fin del juego. El módulo está en la superficie sin combustible. Puntuación final {{score}}. Usa Restablecer todo para volver a jugar.",
+        "crashed": "Fin del juego. El módulo se estrelló. {{reason}} Puntuación final {{score}}. Usa Restablecer todo para volver a jugar.",
+        "hitBoulder": "Fin del juego. El módulo chocó con una roca. Puntuación final {{score}}. Usa Restablecer todo para volver a jugar."
+      },
+      "tilt": {
+        "upright": "Vertical.",
+        "left": "Inclinado {{angle}} grados a la izquierda.",
+        "right": "Inclinado {{angle}} grados a la derecha."
+      },
+      "nearestPad": {
+        "below": "Sobre una plataforma sin usar que vale {{points}} puntos.",
+        "left": "La plataforma sin usar más cercana, que vale {{points}} puntos, está a {{distance}} metros a la izquierda.",
+        "right": "La plataforma sin usar más cercana, que vale {{points}} puntos, está a {{distance}} metros a la derecha.",
+        "none": "No quedan plataformas sin usar."
       },
       "flightControlsHeading": "Controles de vuelo",
       "flightControlsHelpText": "Pilota el módulo con estos botones, o con las teclas de flecha y la barra espaciadora del teclado.",
@@ -74,11 +101,11 @@
       "fullThrustHelpText": "Alterna el motor entre empuje máximo y apagado.",
       "vectorsHelpText": "Muestra u oculta las flechas de velocidad y aceleración en el módulo.",
       "alerts": {
-        "started": "Despegue. Usa el empuje y la inclinación para controlar tu descenso.",
+        "started": "Comienza el descenso. Usa el empuje y la inclinación para controlar tu descenso.",
         "softLanding": "Aterrizaje suave a {{speed}} metros por segundo. Puntuación {{score}}.",
         "hardLanding": "Aterrizaje brusco a {{speed}} metros por segundo. Puntuación {{score}}.",
-        "crash": "Aterrizaje forzoso a {{speed}} metros por segundo. Fin del juego.",
-        "hitBoulder": "Chocaste con una roca. Una pata está dañada y se perdió combustible. Fin del juego.",
+        "crash": "Aterrizaje forzoso a {{speed}} metros por segundo.",
+        "hitBoulder": "Chocaste con una roca. Una pata está dañada y se perdió combustible.",
         "lowFuel": "El combustible se está agotando.",
         "outOfFuel": "Sin combustible. El motor se ha apagado."
       },

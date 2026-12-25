@@ -89,6 +89,10 @@ export class StringManager {
     return stringProperties.controls;
   }
 
+  public getVectorStrings() {
+    return stringProperties.vectors;
+  }
+
   public getScoreStrings() {
     return stringProperties.score;
   }

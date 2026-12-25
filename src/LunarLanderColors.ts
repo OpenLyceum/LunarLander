@@ -86,8 +86,18 @@ const LunarLanderColors = {
     projector: "rgba(120,96,52,0.35)",
   }),
   landingZoneColorProperty: new ProfileColorProperty(LunarLanderNamespace, "landingZone", {
-    default: "#e0c888",
-    projector: "#c8a860",
+    default: "#5ff0ff",
+    projector: "#8ff4ff",
+  }),
+  // Dark outline of the pad markers and fill of their value badges (≥ 3:1 against the terrain).
+  landingZoneCasingColorProperty: new ProfileColorProperty(LunarLanderNamespace, "landingZoneCasing", {
+    default: "#0b1c4a",
+    projector: "#0b1c4a",
+  }),
+  // Marker of a pad that has already been landed on.
+  landingZoneUsedColorProperty: new ProfileColorProperty(LunarLanderNamespace, "landingZoneUsed", {
+    default: "#a9adba",
+    projector: "#a9adba",
   }),
 
   // ── Boulders (3D-shaded rocks) ───────────────────────────────────────────────

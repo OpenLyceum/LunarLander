@@ -40,15 +40,15 @@ const CABIN_HALF_WIDTH = 2.6; // silver ascent stage
 const CABIN_TOP_Y = -5.2;
 const BELL_BOTTOM_Y = 4.2;
 const FLAME_LENGTH = 6.5;
-const LEG_FOOT_Y = 4.7; // foot-pad centre — all three legs rest at this local y so the lander sits flush
-const FOOT_PAD_RX = 0.85;
 const FOOT_PAD_RY = 0.4;
+const LEG_FOOT_Y = LunarLanderConstants.LANDER_BODY_HEIGHT - FOOT_PAD_RY; // foot-pad centre — all three legs rest at this local y so the lander sits flush
+const FOOT_PAD_RX = 0.85;
 
 export class LanderNode extends Node {
   // Model-metre distance from the body origin (the model position) down to the
   // foot-pad bottom — the ground-contact line. The sprite is shifted up by this
   // so the landing legs rest ON the surface rather than sinking below it.
-  public static readonly LEG_CONTACT_OFFSET = LEG_FOOT_Y + FOOT_PAD_RY;
+  private static readonly LEG_CONTACT_OFFSET = LunarLanderConstants.LANDER_BODY_HEIGHT;
 
   private readonly leftPuff: Node;
   private readonly rightPuff: Node;
@@ -78,7 +78,7 @@ export class LanderNode extends Node {
     // shifted up by the leg reach so the foot pads (not the body centre) sit on
     // the model position — i.e. the legs rest on the surface at touchdown.
     const contactOffsetView = LanderNode.LEG_CONTACT_OFFSET * metersToView;
-    model.lander.positionProperty.link((position) => {
+    model.lander.displayPositionProperty.link((position) => {
       this.translation = modelViewTransform.modelToViewPosition(position).plusXY(0, -contactOffsetView);
     });
     model.lander.angleProperty.link((angle) => {

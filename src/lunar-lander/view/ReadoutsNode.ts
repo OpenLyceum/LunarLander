@@ -7,7 +7,7 @@
  */
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
-import { AlignGroup, HBox, type Node, Text, VBox } from "scenerystack/scenery";
+import { AlignGroup, HBox, type Node, RichText, VBox } from "scenerystack/scenery";
 import { NumberDisplay, PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
 import LunarLanderColors from "../../LunarLanderColors.js";
@@ -27,7 +27,8 @@ type RowSpec = {
 };
 
 function createRow(row: RowSpec, labelGroup: AlignGroup): Node {
-  const label = new Text(row.label, { font: LABEL_FONT, fill: LunarLanderColors.foregroundColorProperty });
+  // RichText, because the velocity labels carry subscripts.
+  const label = new RichText(row.label, { font: LABEL_FONT, fill: LunarLanderColors.foregroundColorProperty });
   const numberDisplay = new NumberDisplay(row.property, row.range, {
     align: "right",
     decimalPlaces: row.decimalPlaces,
