@@ -26,8 +26,14 @@ lunar module to a soft landing by managing thrust and tilt while fuel runs down 
 | Reset | Alt+R | Reset All |
 
 Land gently (under 2 m/s and roughly level) for a **soft landing** plus a bonus;
-under 6 m/s is a **hard landing**; faster than that is a crash. Each flat zone
-scores once — narrower zones are worth more. Don't touch the boulders.
+under 6 m/s is a **hard landing**; a faster touchdown, or a tilt of 11.5° or more, is a crash. Each flat zone
+scores once. The number below each pad is its value (the 5-point pads are the widest and
+the 50-point pads the narrowest), and a check mark replaces it once the pad has been used.
+Don't touch the boulders. The game ends when you crash, or when you are on the ground
+without fuel.
+
+Thrust and tilt still respond while the game is paused, so you can set up a burn without
+time pressure. When a button or checkbox has keyboard focus, Space activates that control.
 
 ### Physics
 
@@ -96,14 +102,15 @@ src/
   init.ts assert.ts splash.ts brand.ts main.ts   # SceneryStack bootstrap chain
   LunarLanderNamespace.ts                         # namespace for color registration
   LunarLanderColors.ts                            # dynamic colors (dark + projector)
+  LunarLanderConstants.ts                         # physics + layout constants
   i18n/
     StringManager.ts                              # singleton i18n accessor (key-parity checked)
-    strings_en.json  strings_fr.json
+    strings_en.json  strings_es.json  strings_fr.json
   lunar-lander/
     LunarLanderScreen.ts                          # Screen (model + view factories)
     model/
-      LunarLanderConstants.ts                     # physics + layout constants
       CrashState.ts  Lander.ts                    # flight state + kinematics
+      CrashCause.ts  UnscoredReason.ts            # why a landing crashed or earned nothing
       Terrain.ts  TerrainData.ts                  # seeded terrain generator + queries
       ScoreKeeper.ts                              # per-zone scoring
       LunarLanderModel.ts                         # step / landing / collision / scoring
@@ -114,7 +121,8 @@ src/
       ControlPanel ReadoutsNode FuelGaugeNode     # instruments
       AttitudeIndicatorNode ScoreReadoutNode
       ThrottleControlNode                         # on-screen touch controls
-      StartOverlayNode HelpDialog                 # overlays
+      StartOverlayNode                            # intro overlay
+      LandingOutcomeText                          # shared landing explanations
       LunarLanderSoundView.ts                     # synthesized tambo sound
 scripts/
   generate-icons.ts                               # PNG/ICO from public/icons/icon.svg

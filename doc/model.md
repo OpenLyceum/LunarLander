@@ -51,18 +51,25 @@ more in either direction causes a crash. For smaller tilts the outcomes are
 | At least 6 m/s | Crash, no points |
 
 The 40 pads are 14 m wide for 5 points, 10 m for 10 or 20 points,
-8 m for 30 or 40 points and 7 m for 50 points. Only the first visit
+8 m for 30 or 40 points and 7 m for 50 points. The starting pad is 14 m
+wide whatever its value. Only the first visit
 to a pad contributes to the score and landing counts. Slopes permit
 unscored landings. A successful touchdown cuts thrust and sets the craft
 upright. With fuel left it can lift off again. A crash empties the tank
-and ends the flight.
+and ends the flight. The game is also over once the craft rests on the
+ground without fuel.
+
+Thrust and tilt can be changed while the game is paused. The acceleration
+arrow follows at once, but nothing moves until play resumes.
 
 ## Simplifications and assumptions
 
 Gravity is uniform. There is no drag or rotational inertia. Terrain repeats
 on every reset, including 35 boulders. Ground contact tests the lander's
 reference point against the local elevation, regardless of slope or
-footprint. Boulders use a separate circle test with a 6 m lander radius.
+footprint. Boulders use a separate circle test: a 5.1 m circle
+around the body center, which is 5.1 m above the feet. Its lowest point is
+level with the feet, so the outer foot pads can graze a boulder unharmed.
 Contact with one takes precedence and always causes a crash. Reaching
 beyond either end of the terrain stops horizontal motion.
 
